@@ -1,0 +1,12 @@
+.env
+.env.*
+secrets/
+*.key
+*.pem
+*credentials*
+*keypair*
+node_modules/
+out-a/
+out-b/
+.DS_Store
+SETUP.local.md

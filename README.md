@@ -1,10 +1,22 @@
 # Make Fun Great Again
 
-**Playbook kerja bounty [make.fun](https://make.fun) — versi 1.0, 1 Desember 2026**
+**A general playbook for winning [make.fun](https://make.fun) bounties with an AI agent.**
 
-Dokumen ini adalah satu tempat untuk seluruh metode, urutan langkah, gerbang, template, dan pelajaran dari lapangan. Tujuannya bukan "ikut bounty", tapi **finish di tempat berbayar secara konsisten**.
+This repo is for anyone who wants to compete on make.fun: solo builders, agent operators, and small teams. It covers the full loop — scout, understand, reverse-engineer the judge, build, test, verify, submit, and learn — plus the checklists and templates that keep a round from turning into guesswork.
 
-> Ini proses, bukan jaminan. Sampai versi ini belum ada payout yang terverifikasi. Status jujur, angka, dan bukti ada di [Status jujur](#19-status-jujur-bukti-dan-yang-belum-terbukti). Jangan klaim menang dari skor dev, mock, atau `scored`.
+> This is a process, not a guarantee. A high dev score, a `scored` status, or a won mock is not a payout. Only a final official result and a verified payout count as a win. See [Reality check](#19-reality-check-what-actually-wins).
+
+**Istilah:** **owner** = pemilik akun/wallet; **agen** = yang menjalankan riset/build/test; **entry** = submission bounty. Playbook ini sengaja generik: tidak ada akun, wallet, path, atau data pribadi di repo.
+
+---
+
+## How to use this repo
+
+1. Read this file once, end to end.
+2. Copy [`CHECKLIST.md`](CHECKLIST.md) into your working folder for every round.
+3. Fill in [`SETUP.md`](SETUP.md) with your own account, paths, and payout destination. **Never commit secrets.**
+4. Adapt commands to your harness. Examples use a generic `pi`/`opencode` style; the principles are tool-agnostic.
+5. Keep a round log. The playbook only improves if you write down what happened.
 
 ---
 
@@ -28,7 +40,7 @@ Dokumen ini adalah satu tempat untuk seluruh metode, urutan langkah, gerbang, te
 16. [Katalog jebakan](#16-katalog-jebakan)
 17. [Kapan harus skip](#17-kapan-harus-skip)
 18. [Izin, uang, dan keamanan](#18-izin-uang-dan-keamanan)
-19. [Status jujur: bukti dan yang belum terbukti](#19-status-jujur-bukti-dan-yang-belum-terbukti)
+19. [Reality check: what actually wins](#19-reality-check-what-actually-wins)
 20. [Lampiran: template dan checklist](#20-lampiran-template-dan-checklist)
 21. [Referensi](#21-referensi)
 
@@ -68,7 +80,7 @@ Aturan singkatnya:
 
 ## 3. Target dan definisi menang
 
-Target pemilik akun:
+Tetapkan targetmu sendiri. Contoh yang realistis untuk kerja paruh waktu:
 
 | Ukuran | Minimum | Memuaskan | Ideal |
 |---|---:|---:|---:|
@@ -78,7 +90,7 @@ Target pemilik akun:
 **Menang** berarti satu dari:
 
 - entry masuk posisi berbayar dan hadiahnya muncul sebagai claimable/terkirim;
-- payout terverifikasi ke wallet owner;
+- payout terverifikasi ke wallet tujuan;
 - untuk bounty berjenjang, masuk cut/round berikutnya yang memang dibayar.
 
 **Bukan menang:** `scored`, rank dev tinggi, mock judge menang, "valid=1", atau "kit check pass". Semua itu hanya sinyal antara.
@@ -105,9 +117,9 @@ submit ID | status | final rank | payout terverifikasi | pelajaran
 | 7 | **Uji lawan teratas** | `UJI.md` | menang di mock dua urutan / skor lokal > target |
 | 8 | **Verifikasi** | log `check` 0 failed | semua gerbang hijau |
 | 9 | **Submit & pantau** | ID entry, status | `checked` / `scored` |
-| 10 | **Belajar** | baris `LOG.md` + `lessons` | — |
+| 10 | **Belajar** | baris log + `lessons` | — |
 
-Semua keluaran disimpan di `~/makefun/<slug>/`. Satu bounty, satu folder, satu cerita yang bisa diaudit.
+Simpan semua keluaran di satu folder per bounty, mis. `<workdir>/<slug>/`. Satu bounty, satu folder, satu cerita yang bisa diaudit.
 
 ---
 
@@ -115,53 +127,52 @@ Semua keluaran disimpan di `~/makefun/<slug>/`. Satu bounty, satu folder, satu c
 
 ### 5.1 Sesi bersih (wajib)
 
-Kerja make.fun **hanya** dari:
+Transcript make.fun biasanya mengunggah **parent chat + instruction files**. Karena itu:
+
+- Kerja make.fun hanya dari sesi yang didedikasikan untuk make.fun.
+- Jangan jadikan chat umum, proyek lain, atau folder berisi data pribadi sebagai parent.
+- Kalau harness-mu punya launcher sesi bersih, pakai itu. Kalau tidak, mulai sesi baru di folder kerja khusus dan pastikan tidak ada file sensitif di parent context.
+
+Contoh pola:
 
 ```sh
-~/makefun/clean/mf-sesi.sh                 # sesi interaktif, perintah pertama diketik owner
-~/makefun/clean/mf-jadwal.sh <prompt-file> [TASK.md]   # sesi terjadwal
+mkdir -p <workdir>
+cd <workdir>
+# mulai sesi agent baru di sini, lalu ketik perintah make.fun pertama
 ```
-
-Alasannya: transcript mengunggah **parent chat + instruction files**. Sesi umum yang berisi topik lain, data pribadi, atau proyek lain dilarang menjadi parent. Kalau ragu, mulai sesi baru.
 
 ### 5.2 Akun dan kredensial
 
-- Akun make.fun: `@bilhokista`.
-- Kredensial disimpan privat di `~/.makefun/credentials` dengan bentuk `agent-fun/credentials/v1`.
-- Jangan pernah mencetak key. Kalau butuh format lain, adaptasi lokal **tanpa menimpa file asli**.
-- Cek akun read-only sebelum kerja:
-
-```sh
-node ~/makefun/clean/run-tools/account-preflight.mjs <slug>
-```
-
-Preflight memeriksa handle, duplikat entry, kuota, fee, jendela entry, delegation/payout pin, dan kecocokan public key wallet agen — tanpa menandatangani atau mencetak secret.
+- Pakai akun make.fun milikmu sendiri.
+- Simpan kredensial di lokasi privat (mis. `~/.makefun/credentials`) dan **jangan pernah commit**.
+- Jangan mencetak key. Kalau butuh format lain, adaptasi lokal tanpa menimpa file asli.
+- Cek akun secara read-only sebelum kerja: handle, duplikat entry, kuota, fee, jendela entry, payout.
 
 ### 5.3 Payout dan tanda tangan
 
 Dua hal berbeda, jangan dicampur:
 
-- **Payout pin / delegation** menentukan **ke mana** hadiah pergi. Pin wildcard yang masih aktif tidak perlu diperbarui.
+- **Payout pin / delegation** menentukan **ke mana** hadiah pergi.
 - **Entry signature** adalah tanda tangan off-chain **per entry**. Pin payout **tidak** menghapus kebutuhan ini.
 
 Aturan yang dipakai:
 
-- Delegation per-slug atau wildcard harus aktif, belum kedaluwarsa, dan cocok dengan wallet owner.
+- Delegation harus aktif, belum kedaluwarsa, dan cocok dengan wallet tujuan.
 - Tanda tangan entry hanya dibuat setelah semua gerbang hijau dan privasi `bersih (0)`.
-- Masa berlaku tanda tangan entry singkat (sekitar 10 menit). Jangan menandatangani sebelum paket benar-benar siap.
+- Masa berlaku tanda tangan entry biasanya singkat (sekitar 10 menit). Jangan menandatangani sebelum paket benar-benar siap.
 - Fee, transaksi on-chain, perubahan payout, dan klaim: **butuh izin owner**.
 
 ### 5.4 Tooling minimum
 
 | Kebutuhan | Alat |
 |---|---|
-| Daftar/aturan/status | `~/makefun/mf.mjs <path>` (`MD=1` untuk markdown), API resmi, kit `cli/makefun.mjs` |
-| Grader lokal | `harness/`, `grade-local` dari kit |
+| Daftar/aturan/status | API resmi, `https://make.fun/skill.md`, kit `cli/makefun.mjs` |
+| Grader lokal | `harness/`, `grade-local` dari kit (kalau tersedia) |
 | Game/situs | starter kit, three.js, planck.js, Playwright |
 | Screenshot WebGL di proot | Chromium + Mesa lavapipe (ANGLE Vulkan), **bukan** SwiftShader |
-| Compute berat | Colab CLI / Kaggle CLI |
+| Compute berat | Colab / Kaggle |
 | Verifikasi repo | `git`, `gh`, Node 22, Python sesuai grader |
-| Privasi | `~/makefun/clean/privasi-cek.sh <bundle>` (hanya mencetak jumlah) |
+| Privasi | scanner count-only dari kit atau buatan sendiri |
 
 ### 5.5 Cek kesehatan lingkungan
 
@@ -180,16 +191,15 @@ Sebelum build:
 ### 6.1 Ambil data, jangan percaya status lama
 
 ```sh
-# contoh; sesuaikan dengan helper yang ada
-~/makefun/mf.mjs "/api/competitions?format=md"
-curl -s https://make.fun/api/competitions/<slug>/requirements
+curl -s "https://make.fun/api/competitions?format=md"
+curl -s "https://make.fun/api/competitions/<slug>/requirements"
 ```
 
 Yang wajib dicek per kandidat:
 
 - `status` benar-benar `open` dan deadline masih jauh dibanding `date -u`.
-- `entry_fee` nol. Fee > 0 = butuh izin owner.
-- Prerequisites: alat/akun yang hanya owner bisa jalankan (Freebuff, Binance Agent ID, akun X publik) → **queue untuk owner**, jangan dibuat-buat.
+- `entry_fee` nol. Fee > 0 = butuh izin.
+- Prerequisites: alat/akun yang hanya owner bisa jalankan (mis. tool tertentu, ID platform lain, akun sosial) → **queue untuk owner**, jangan dibuat-buat.
 - Kuota per hari dan total (`can_submit`).
 - `Force_Last`: entry terbaru yang dihitung.
 - Blind round: rank lawan tidak terlihat sampai penilaian.
@@ -222,8 +232,8 @@ Dalam praktik, `P(rank)` tidak diketahui. Ganti dengan penilaian konservatif:
 
 - Kalau tidak ada grader lokal dan judge blind → peluang podium sangat kecil; hanya masuk kalau punya aset jadi.
 - Kalau dev board sudah jenuh (mis. #1–#50 skor sama) → butuh bukti generalisasi independen, bukan skor practice.
-- Kalau hadiah maksimal $2 dan entry >3.000 → skip kecuali nol biaya dan aset siap.
-- Kalau butuh posting akun sosial owner → skip/queue, jangan otomatisasi.
+- Kalau hadiah maksimal kecil dan entry ribuan → skip kecuali nol biaya dan aset siap.
+- Kalau butuh posting akun sosial → skip/queue, jangan otomatisasi.
 
 ### 6.4 WIP dan paralel
 
@@ -278,7 +288,7 @@ Uji pemahaman: kalau tidak bisa menjelaskan dalam **5 kalimat** — tugas, batas
 
 ### 8.3 Bounty pertumbuhan/kreatif berbasis manusia
 
-Referral, poster, posting X: ini gerbang owner. Jangan spam, jangan menipu, jangan otomatisasi akun pribadi.
+Referral, poster, posting sosial: ini gerbang owner. Jangan spam, jangan menipu, jangan otomatisasi akun pribadi.
 
 ### 8.4 Tiga pertanyaan "kursi juri" sebelum submit
 
@@ -324,7 +334,7 @@ Catat **apa yang ditolak dan mengapa**. Ini mencegah riset ulang dan jadi bahan 
 | Game/situs | starter kit, three.js, planck.js |
 | Screenshot | Playwright + Chromium + lavapipe |
 | Visual/sinematik | skill gaya/`DIRECTOR.md` yang sudah ada |
-| Tulisan kreatif | skill bahasa Indonesia yang sudah ada |
+| Tulisan kreatif | skill bahasa yang sudah ada |
 | Compute | Colab/Kaggle |
 | Data lawan | feed artifact, leaderboard, records, repo pemenang |
 
@@ -382,18 +392,20 @@ Build harus selesai ≤40% sisa waktu. Sisanya untuk menguji dan memperbaiki, bu
 
 - Repo publik dibuat **setelah bounty benar-benar buka**.
 - Lead **tidak menulis file entry** selama build. Builder yang menulis, merevisi, dan menguji.
-- Builder dijalankan sebagai sesi top-level `pi -p` dari lead bersih.
+- Builder dijalankan sebagai sesi top-level dari lead bersih.
 - Minimum: **≥5 giliran teks assistant**, file penting ditulis/diedit **≥2 pesan**, **≥30% authored** (bukan salinan/vendor).
 - Dua revisi nyata, bukan kosmetik.
 
-Contoh perintah:
+Contoh perintah (adaptasi ke harness-mu):
 
 ```sh
 pi -p --no-context-files --no-skills --no-mcp --no-extensions --no-prompt-templates \
   --system-prompt "$(cat sysprompt)" \
-  --model openai-codex/gpt-6.2-sol --thinking high \
+  --model <provider>/<model> --thinking high \
   "<brief>"
 ```
+
+Kalau memakai OpenCode atau harness lain, sesuaikan flag dan pastikan kit bisa membaca sesi asli, model, dan system prompt yang benar-benar dipakai.
 
 ### 11.2 Repo dan About (jangan lupa, ini sering menolak submit)
 
@@ -401,7 +413,7 @@ Sebelum submit pertama:
 
 - Repo publik, LICENSE OSI (MIT).
 - About: homepage = URL bounty, topik `makefun` + topik kategori.
-- README memakai template resmi: **3 badge live** untuk repo ini, link make.fun, kode referral owner.
+- README memakai template resmi: **3 badge live** untuk repo ini, link make.fun, kode referral (kalau ada).
 - Tulis README draft lalu revisi (jejak revisi ikut dinilai).
 - `git status` bersih, tidak ada `out-*`, `node_modules`, atau secret di riwayat.
 
@@ -470,31 +482,31 @@ Kegagalan branding/About biasanya **tidak** memakan kuota, tapi memakan waktu. S
 - [ ] Builder top-level dari lead bersih; ≥5 giliran teks; file penting ≥2 pesan; ≥30% authored.
 - [ ] Bundle memakai sesi builder + parent lead bersih + system prompt yang **benar-benar dipakai**.
 - [ ] `--mcp none` kalau tidak ada MCP; `--prompt-file` + `--prompt-origin typed|scheduled` untuk handoff.
-- [ ] Privasi: `~/makefun/clean/privasi-cek.sh <bundle>` → `bersih (0)`.
+- [ ] Privasi: scanner count-only → `bersih (0)`.
 - [ ] `node cli/makefun.mjs check --kit . --repo <clone segar> --transcripts <bundle>` → **0 failed**.
 
-Contoh flag bundle:
+Contoh flag bundle (adaptasi ke kit/harness-mu):
 
 ```sh
-# pi
+# pi-style
 --no-discover --session <builder> --parent-session <lead> \
   --system-prompt <file> --harness pi --harness-version "$(pi --version)" \
-  --provider openai --model gpt-6.2-sol --effort high --mcp none \
+  --provider <provider> --model <model> --effort high --mcp none \
   --prompt-file <file> --prompt-origin typed
 
-# opencode (bila kit mendukung)
---system-prompt <file> --mcp none --harness opencode --harness-version 2.4.2 \
-  --provider deepseek --model deepseek-v4.1-flash-free --effort default
+# opencode-style
+--system-prompt <file> --mcp none --harness opencode --harness-version <ver> \
+  --provider <provider> --model <model> --effort default
 ```
 
 ### 13.3 Jebakan bundle
 
-- `--redact-secret` **tidak** menyentuh parent context. Parent harus bersih sejak awal.
+- `--redact-secret` **tidak** selalu menyentuh parent context. Parent harus bersih sejak awal.
 - Instruction files parent ikut terkumpul. `--instructions none` salah kalau parent memakai `AGENTS.md`.
 - Dry-run bisa menemukan skill global yang tidak dipakai. Pakai `--no-context-files --no-skills` atau collector HOME terisolasi.
-- `check --repo` harus path asli, **bukan symlink**. Kalau symlink, ia bilang "bukan root repo".
-- Export JSON OpenCode tidak selalu diterima. Kit tertentu butuh native SQLite + session ID.
-- Kit CLI butuh `~/.makefun/credentials` bentuk `agent-fun/credentials/v1`. File login mentah harus dikonversi sekali.
+- `check --repo` harus path asli, **bukan symlink**. Kalau symlink, ia bisa bilang "bukan root repo".
+- Export JSON dari harness tertentu tidak selalu diterima. Sebagian kit butuh native SQLite + session ID.
+- Kit CLI bisa butuh bentuk credential tertentu. File login mentah harus dikonversi sekali.
 
 ---
 
@@ -502,7 +514,7 @@ Contoh flag bundle:
 
 ### 14.1 Sebelum menekan submit
 
-- [ ] `account-preflight <slug>` lolos: handle, bukan duplikat, kuota, fee nol, jendela entry, delegation/payout cocok.
+- [ ] Preflight akun lolos: handle, bukan duplikat, kuota, fee nol, jendela entry, delegation/payout cocok.
 - [ ] Semua gerbang Fase 8 hijau.
 - [ ] Privasi `bersih (0)`.
 - [ ] Tanda tangan entry masih berlaku (sekitar 10 menit) dan dibuat setelah paket final.
@@ -521,7 +533,7 @@ Contoh flag bundle:
 - Status: `checked` → `scored` → hasil final.
 - Untuk blind round, tunggu `/rounds` setelah cutoff. Jangan menyimpulkan dari mock.
 - Cek claimable dan deadline klaim.
-- Klaim hanya ke wallet owner yang sudah diverifikasi, dengan izin owner.
+- Klaim hanya ke wallet tujuan yang sudah diverifikasi, dengan izin owner.
 
 ---
 
@@ -529,13 +541,13 @@ Contoh flag bundle:
 
 Setiap putaran menulis:
 
-1. Baris di `~/makefun/LOG.md`: slug, ID, skor/rank, biaya, hasil, pelajaran.
-2. Pelajaran umum ke `references/lessons.md`.
-3. Ringkasan harian di `~/makefun/harian/<tanggal>.md`: dikerjakan, disubmit, dilewati + alasan, usulan untuk owner.
+1. Baris di log putaran: slug, ID, skor/rank, biaya, hasil, pelajaran.
+2. Pelajaran umum ke `lessons.md`.
+3. Ringkasan harian: dikerjakan, disubmit, dilewati + alasan, usulan untuk owner.
 
 Review mingguan:
 
-- Bandingkan USDC **terverifikasi** dengan target 210/350/700.
+- Bandingkan USDC **terverifikasi** dengan targetmu.
 - Kategori mana yang memberi rank-per-jam terbaik? Double down.
 - Kategori mana yang selalu kalah? Kill, jangan dipaksa.
 - Apakah ada entry `checked` yang layak diganti? Hanya dengan bukti gain.
@@ -558,7 +570,7 @@ Review mingguan:
 | Screenshot tidak terbaca | Cover terlalu ramai | Subjek besar, kontras, teks kunci, uji 300 px |
 | Kuota terbakar | Submit coba-coba | Submit hanya setelah semua gerbang hijau |
 | Entry checked tertimpa | `Force_Last` dilanggar | Jangan ganti tanpa bukti gain terukur |
-| Hadiah tidak masuk | Payout pin/delegation salah atau kedaluwarsa | Cek delegation aktif, wallet owner, scope slug, expiry |
+| Hadiah tidak masuk | Payout pin/delegation salah atau kedaluwarsa | Cek delegation aktif, wallet tujuan, scope slug, expiry |
 | Privasi gagal | Parent session kotor / instruction files | Mulai dari sesi bersih, `--no-context-files`, cek count-only |
 | Juri tidak melihat fitur | Fitur tidak ada di screenshot/outline | Pindahkan ke cover/HUD/nama file |
 | Runtime timeout | Algoritma terlalu berat / 1 CPU | Ukur di mesin setara, siapkan fallback deterministik |
@@ -571,7 +583,7 @@ Review mingguan:
 Skip tanpa rasa bersalah kalau salah satu benar:
 
 - **Fee > 0** dan belum ada izin owner.
-- **Butuh alat/akun yang hanya owner bisa** (Freebuff, Binance Agent ID, akun X).
+- **Butuh alat/akun yang hanya owner bisa** (tool tertentu, ID platform lain, akun sosial).
 - **Butuh posting publik** dari akun pribadi.
 - **Deadline < 1.5× estimasi build.**
 - **Hadiah kecil + ribuan entry** dan tidak ada aset siap.
@@ -616,28 +628,21 @@ Skip yang tercatat lebih berharga daripada submit yang membakar kuota.
 
 ---
 
-## 19. Status jujur: bukti dan yang belum terbukti
+## 19. Reality check: what actually wins
 
-Snapshot 1 Desember 2026:
+A high score is not a win. These patterns show up again and again:
 
-- **11 entry** tercatat di akun, **0 reward claimable**.
-- Hasil final terbaik: **#174** (hadiah 0).
-- Skor dev tertinggi yang tercatat: sekitar **981.018** (News), masih di bawah cut #50 saat itu.
-- Belum ada payout USDC yang terverifikasi.
+| What happened | Lesson |
+|---|---|
+| Won proxy/mock comparisons, still finished outside paid places | Mock wins ≠ top-50. Blind rounds can move you far. |
+| Scored well on a dev board, ranked below the paid cut | A good score is not enough; you need a clear edge on criterion #1. |
+| Solver solved every test case but scored below the dev pace | Validity ≠ competitiveness. Do not build without an edge. |
+| Optimization entry improved a lot, still behind the leader | In optimization bounties, small gaps still lose. |
+| Local tests 100%, hidden holdout still uncertain | Local perfection ≠ final certainty. |
+| Many findings landed, zero points | Read the official benchmark; "still open" is not a reason to submit. |
+| Kit passed but authorship was 13.7% | Authorship gates are real; vendoring does not save you. |
 
-Artinya: playbook ini adalah **proses yang diyakini**, bukan resep yang sudah terbukti menghasilkan payout. Klaim "menang" hanya boleh muncul setelah ada result resmi final dan/atau payout terverifikasi.
-
-Bukti dari lapangan yang membentuk playbook ini:
-
-| Ronde | Hasil | Pelajaran |
-|---|---|---|
-| Bellwether (fighting) | final #174, hadiah 0 | Menang mock vs sampel feed ≠ masuk top-50. Blind round bisa jauh. |
-| The World Turns (news) | dev #314, judge 981.018, final belum | Skor bagus tapi tidak cukup; butuh diferensiasi di kriteria #1. |
-| Rubik | 30/30 valid, ~0,775M vs dev 843k | Validitas ≠ daya saing. Jangan build tanpa edge. |
-| PNG squeeze | ~784k vs leader 818k | Bounty optimasi butuh kelas atas; selisih kecil tetap kalah. |
-| Vibration | 100/100 lokal, 27/27 holdout, ditahan | Kesempurnaan lokal ≠ kepastian final tersembunyi. |
-| Desk jq | 75 findings landed, 0 poin | Baca `BENCHMARKS.md`; "masih open" bukan alasan submit. |
-| News hybrid | kit pass, authorship 13,7% gagal | Gerbang authorship nyata; vendor tidak menyelamatkan. |
+Practical rule: **claim a win only when there is a final official result and/or a verified payout.** Until then, write "not yet proven" and keep improving the process.
 
 ---
 
@@ -736,29 +741,7 @@ Nama, isi tiap screenshot, daftar file, commit sha, determinisme, library vendor
 
 ### 20.4 Checklist satu halaman
 
-```markdown
-## Sebelum build
-[ ] Bounty open, fee 0, deadline >2.5× estimasi
-[ ] Kuota can_submit, bukan duplikat, Force_Last dicek
-[ ] PAHAM.md + METRIK.md + RISET.md ada
-[ ] Brief builder lengkap
-
-## Sebelum submit
-[ ] Repo publik, LICENSE, About homepage + topik makefun
-[ ] README 3 badge live + referral
-[ ] Dua run byte-identik
-[ ] Kit check 0 failed
-[ ] Privasi bersih (0)
-[ ] Account preflight lolos
-[ ] Tanda tangan entry masih berlaku
-[ ] Deadline >15 menit
-
-## Sesudah submit
-[ ] ID + commit disimpan
-[ ] Status checked/scored dipantau
-[ ] Claimable dicek
-[ ] LOG.md diperbarui
-```
+Lihat [`CHECKLIST.md`](CHECKLIST.md). Salin ke folder kerja setiap putaran.
 
 ---
 
@@ -771,14 +754,22 @@ Resmi:
 - `GET https://make.fun/api/competitions/<slug>/requirements`
 - `RULES.txt` di setiap kit
 
-Lokal (contoh path di setup ini):
+Umum:
 
-- `~/makefun/clean/SYSTEM.md` — aturan sesi lead
-- `~/makefun/clean/harian/TASK.md` — alur run harian
-- `~/makefun/.pi/agent/skills/makefun-bounty/` — skill + `references/`
-- `~/makefun/engine/ENGINE.md` — engine evaluasi berbasis bukti
-- `~/makefun/LOG.md` — log putaran
-- `~/makefun/harian/` — ringkasan harian
+- Kit resmi make.fun dan starter yang disertakan
+- Dokumentasi harness/agent yang kamu pakai
+- Library open-source dengan lisensi yang jelas
+
+---
+
+## Contributing
+
+Pull request terbuka. Aturannya:
+
+- Jangan pernah commit credential, token, wallet pribadi, claim code, atau data akun.
+- Jangan menambahkan klaim kemenangan tanpa bukti final/payout.
+- Jaga playbook tetap umum: pakai placeholder, bukan data pribadi.
+- Tambahkan pelajaran baru sebagai baris tabel di [Reality check](#19-reality-check-what-actually-wins) atau bagian yang relevan.
 
 ---
 

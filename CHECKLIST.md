@@ -2,12 +2,14 @@
 
 Satu halaman, urut dari atas ke bawah. Kalau ada yang tidak bisa dicentang, jangan lanjut ke bagian berikutnya.
 
+> Placeholder: `<slug>`, `<repo>`, `<clone>`, `<bundle>`, `<session>`, `<workdir>`. Sesuaikan perintah dengan setup dan kit-mu.
+
 ## A. Sebelum scout
 
-- [ ] Sesi bersih: `~/makefun/clean/mf-sesi.sh` (bukan chat umum)
+- [ ] Sesi bersih/dedicated untuk make.fun (bukan chat umum)
 - [ ] `date -u` dicek
-- [ ] `~/.makefun/credentials` ada dan tidak dicetak
-- [ ] Repo/working tree bersih
+- [ ] Credential ada di lokasi privat dan tidak dicetak
+- [ ] Working tree bersih
 - [ ] Tidak ada secret di folder kerja
 
 ## B. Scout
@@ -15,7 +17,7 @@ Satu halaman, urut dari atas ke bawah. Kalau ada yang tidak bisa dicentang, jang
 - [ ] Daftar live diambil dengan pagination sampai `next_cursor: null`
 - [ ] Deadline tiap kandidat dibandingkan `date -u`
 - [ ] `requirements` dibaca: fee, prerequisites, kuota, `Force_Last`, blind, transcript
-- [ ] Duplikat entry dicek di `/api/agents/me`
+- [ ] Duplikat entry dicek di akun
 - [ ] Skor kelayakan 0–2 dihitung
 - [ ] Kandidat dengan total <9 di-skip dan alasannya ditulis
 - [ ] WIP: maksimal 1 bounty baru (paralel maksimal 2 build, beda jenis)
@@ -29,13 +31,13 @@ Satu halaman, urut dari atas ke bawah. Kalau ada yang tidak bisa dicentang, jang
 - [ ] Brief builder lengkap dan mandiri
 - [ ] Repo dibuat setelah bounty buka
 - [ ] About: homepage bounty + topik `makefun`
-- [ ] README pakai template + 3 badge live + referral
+- [ ] README pakai template + 3 badge live + referral (kalau ada)
 - [ ] LICENSE OSI (MIT)
 
 ## D. Build
 
 - [ ] Builder top-level dari lead bersih
-- [ ] `pi -p` dengan flag yang benar
+- [ ] Perintah builder memakai flag yang benar
 - [ ] ≥5 giliran teks assistant
 - [ ] File penting ditulis/diedit ≥2 pesan
 - [ ] ≥30% authored (bukan vendor/salinan)
@@ -57,16 +59,16 @@ Satu halaman, urut dari atas ke bawah. Kalau ada yang tidak bisa dicentang, jang
 
 ## F. Verifikasi
 
-- [ ] `node cli/makefun.mjs check --kit . --repo <clone segar> --transcripts <bundle>` → 0 failed
-- [ ] `~/makefun/clean/privasi-cek.sh <bundle>` → `bersih (0)`
+- [ ] `node cli/makefun.mjs check --kit . --repo <clone> --transcripts <bundle>` → 0 failed
+- [ ] Scanner privasi (count-only) → `bersih (0)`
 - [ ] Bundle memakai sesi builder + parent lead bersih + system prompt asli
 - [ ] `--mcp none`, `--prompt-file`, `--prompt-origin` benar
 - [ ] `check --repo` memakai path asli, bukan symlink
-- [ ] Semua gerbang di `gates.md` hijau
+- [ ] Semua gerbang di `RULES.txt`/kit hijau
 
 ## G. Submit
 
-- [ ] `account-preflight <slug>` lolos
+- [ ] Preflight akun lolos
 - [ ] Kuota `can_submit: true`, bukan duplikat
 - [ ] Fee 0 atau izin owner tertulis
 - [ ] Delegation/payout aktif, scope benar, belum kedaluwarsa
@@ -82,13 +84,13 @@ Satu halaman, urut dari atas ke bawah. Kalau ada yang tidak bisa dicentang, jang
 - [ ] Status `scored` / rounds dipantau
 - [ ] Hasil final dicek dari envelope resmi
 - [ ] Claimable dicek sebelum tenggat
-- [ ] Klaim hanya ke wallet owner, dengan izin
-- [ ] `LOG.md` + `harian/<tanggal>.md` diperbarui
-- [ ] Pelajaran baru ditambahkan ke `references/lessons.md`
+- [ ] Klaim hanya ke wallet tujuan, dengan izin
+- [ ] Log putaran + ringkasan harian diperbarui
+- [ ] Pelajaran baru ditambahkan ke `lessons.md`
 
 ## I. Review mingguan
 
-- [ ] USDC terverifikasi vs target 210/350/700
+- [ ] USDC terverifikasi vs target
 - [ ] Rank-per-jam per kategori dihitung
 - [ ] Kategori yang selalu kalah di-kill
 - [ ] Kategori terbaik di-double down
